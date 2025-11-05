@@ -26,7 +26,7 @@ public class OAuth2AuthenticationSuccessHandler implements AuthenticationSuccess
 	private final MemberRepository memberRepository;
 
 	// 프론트엔드 URL (환경에 따라 설정)
-	@Value("${app.oauth2.authorized-redirect-uri:http://localhost:3000}")
+	@Value("${app.oauth2.authorized-redirect-uri:http://localhost:3000}") // 이 사이트만 바꿔주면 이쪽으로 넘어간다
 	private String redirectUri;
 
 	@Override
