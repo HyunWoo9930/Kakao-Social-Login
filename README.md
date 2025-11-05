@@ -778,5 +778,6 @@ config.setAllowedOrigins(Arrays.asList("https://yourdomain.com"));
 
 ---
 
+
 **작성자**: HUFS LIKELION Backend Team
 **최종 수정일**: 2025년
