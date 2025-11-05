@@ -4,6 +4,7 @@ import java.io.IOException;
 
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.security.core.Authentication;
+import org.springframework.security.oauth2.client.authentication.OAuth2AuthenticationToken;
 import org.springframework.security.oauth2.core.user.OAuth2User;
 import org.springframework.security.web.authentication.AuthenticationSuccessHandler;
 import org.springframework.stereotype.Component;
@@ -43,17 +44,17 @@ public class OAuth2AuthenticationSuccessHandler implements AuthenticationSuccess
 		log.info("OAuth2User authorities: {}", oauth2User.getAuthorities());
 
 		// CustomOAuth2UserService에서 authorities에 oauthId를 넣어줌
-		String oauthId = oauth2User.getAuthorities().stream()
-			.findFirst()
-			.map(authority -> authority.getAuthority())
-			.orElseThrow(() -> new IllegalStateException("OAuth2User에 권한 정보가 없습니다."));
+		OAuth2AuthenticationToken token = (OAuth2AuthenticationToken) authentication;
+		String registrationId = token.getAuthorizedClientRegistrationId().toLowerCase(); // ex) google, kakao, naver
+		String providerId = authentication.getName(); // DefaultOAuth2User의 nameAttributeKey 값 (google=sub, kakao=id, naver=id 등)
+		String oauthId = registrationId + "_" + providerId;
 
-		log.info("=== 추출된 OAuthId ===");
-		log.info("oauthId: {}", oauthId);
+		log.info("=== 계산된 OAuthId ===");
+		log.info("registrationId: {}, providerId: {}, oauthId: {}", registrationId, providerId, oauthId);
 
 		// 데이터베이스에서 사용자 조회
 		Member member = memberRepository.findByOauthId(oauthId)
-			.orElseThrow(() -> new IllegalStateException("사용자를 찾을 수 없습니다."));
+			.orElseThrow(() -> new IllegalStateException("사용자를 찾을 수 없습니다. oauthId=" + oauthId));
 
 		log.info("=== DB 조회된 사용자 ===");
 		log.info("Member ID: {}", member.getId());

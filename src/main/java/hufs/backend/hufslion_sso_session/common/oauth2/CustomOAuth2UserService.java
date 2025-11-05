@@ -14,9 +14,9 @@ import org.springframework.stereotype.Service;
 import hufs.backend.hufslion_sso_session.member.entity.Member;
 import hufs.backend.hufslion_sso_session.member.repository.MemberRepository;
 import jakarta.servlet.http.HttpSession;
-import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.transaction.annotation.Transactional;
 
 @RequiredArgsConstructor
 @Service
@@ -83,7 +83,7 @@ public class CustomOAuth2UserService
 				return attributes.toEntity();
 			});
 
-		Member savedMember = memberRepository.save(userEntity);
+		Member savedMember = memberRepository.saveAndFlush(userEntity);
 		log.info("저장된 사용자 - ID: {}, Email: {}", savedMember.getId(), savedMember.getEmail());
 
 		return savedMember;
