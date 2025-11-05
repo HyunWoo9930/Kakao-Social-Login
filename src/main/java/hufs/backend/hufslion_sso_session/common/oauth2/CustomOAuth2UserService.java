@@ -1,6 +1,8 @@
 package hufs.backend.hufslion_sso_session.common.oauth2;
 
 import java.util.Collections;
+import java.util.Optional;
+
 
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.oauth2.client.userinfo.DefaultOAuth2UserService;
@@ -45,9 +47,7 @@ public class CustomOAuth2UserService
 		String userNameAttributeName = userRequest.getClientRegistration().getProviderDetails()
 			.getUserInfoEndpoint().getUserNameAttributeName();
 		log.info("userNameAttributeName: {}", userNameAttributeName);
-
-		// 카카오에서 받은 원본 응답 로그
-		log.info("=== 카카오 원본 응답 ===");
+		log.info("=== 소셜 원본 응답 ===");
 		log.info("전체 Attributes: {}", oAuth2User.getAttributes());
 
 		// OAuth2UserService를 통해 가져온 OAuthUser의 attribute를 담을 클래스 ( 네이버 등 다른 소셜 로그인도 이 클래스 사용)
@@ -72,20 +72,30 @@ public class CustomOAuth2UserService
 	}
 
 	private Member saveOrUpdate(OAuthAttributes attributes) {
-		Member userEntity = memberRepository.findByOauthId(
-				attributes.getSocialProvider() + "_" + attributes.getSocialId())
-			.map(entity -> {
-				log.info("기존 사용자 발견 - ID: {}, Email: {}", entity.getId(), entity.getEmail());
-				return entity.update(attributes.getName());
-			})
-			.orElseGet(() -> {
-				log.info("새 사용자 생성 - Email: {}", attributes.getEmail());
-				return attributes.toEntity();
-			});
+        String oauthKey = attributes.getSocialProvider() + "_" + attributes.getSocialId();
 
-		Member savedMember = memberRepository.save(userEntity);
-		log.info("저장된 사용자 - ID: {}, Email: {}", savedMember.getId(), savedMember.getEmail());
-
-		return savedMember;
-	}
+        // 1) oauthId로 먼저 찾고
+        // 2) 없으면 email로도 찾아서 기존 회원이면 그 레코드 업데이트
+        return memberRepository.findByOauthId(oauthKey)
+                .or(() -> {
+                    String email = attributes.getEmail();
+                    return (email == null || email.isBlank())
+                            ? Optional.empty()
+                            : memberRepository.findByEmail(email);
+                })
+                .map(entity -> {
+                    // 필요한 필드만 안전하게 갱신
+                    if (entity.getOauthId() == null || !oauthKey.equals(entity.getOauthId())) {
+                        entity.updateOauthId(oauthKey);
+                    }
+                    if (attributes.getName() != null) {
+                        entity.update(attributes.getName());
+                    }
+                    if (attributes.getEmail() != null && !attributes.getEmail().isBlank()) {
+                        entity.changeEmail(attributes.getEmail());
+                    }
+                    return memberRepository.save(entity);
+                })
+                .orElseGet(() -> memberRepository.save(attributes.toEntity()));
+    }
 }

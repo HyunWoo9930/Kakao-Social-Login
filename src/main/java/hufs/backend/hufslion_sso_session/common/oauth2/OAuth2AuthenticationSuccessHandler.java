@@ -26,7 +26,7 @@ public class OAuth2AuthenticationSuccessHandler implements AuthenticationSuccess
 	private final MemberRepository memberRepository;
 
 	// 프론트엔드 URL (환경에 따라 설정)
-	@Value("${app.oauth2.authorized-redirect-uri:http://localhost:3000}")
+	@Value("${app.oauth2.authorized-redirect-uri:http://localhost:8080/swagger-ui/index.html}")
 	private String redirectUri;
 
 	@Override
@@ -66,6 +66,7 @@ public class OAuth2AuthenticationSuccessHandler implements AuthenticationSuccess
 		String accessToken = jwtService.createAccessToken(member);
 		String refreshToken = jwtService.createRefreshToken(member.getId());
 
+
 		log.info("AccessToken 생성 완료 : {}...", accessToken.substring(0, Math.min(50, accessToken.length())));
 		log.info("RefreshToken 생성 완료 : {}...", refreshToken.substring(0, Math.min(50, refreshToken.length())));
 
@@ -83,3 +84,4 @@ public class OAuth2AuthenticationSuccessHandler implements AuthenticationSuccess
 		log.info("=== OAuth2 인증 성공 핸들러 완료 ===");
 	}
 }
+
