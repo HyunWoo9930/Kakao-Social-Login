@@ -8,7 +8,7 @@ import org.springframework.stereotype.Repository;
 import hufs.backend.hufslion_sso_session.member.entity.Member;
 
 @Repository
-public interface MemberRepository extends JpaRepository<Member, String> {
+public interface MemberRepository extends JpaRepository<Member, Long> {
     Optional<Member> findById(Long id);
     Optional<Member> findByEmail(String email);
     Optional<Member> findByOauthId(String oauthId);

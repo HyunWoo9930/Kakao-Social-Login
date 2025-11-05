@@ -84,6 +84,7 @@ public class SecurityConfig {
 					"/actuator/info",
 					"/actuator/prometheus",
 					"/api/webjars/**",
+					"/h2-console/**",
 					"/webjars/**",
 					"/uploads/**",
 					"/oauth2/authorization/**",
