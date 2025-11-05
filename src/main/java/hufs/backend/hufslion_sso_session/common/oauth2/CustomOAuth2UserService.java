@@ -1,6 +1,7 @@
 package hufs.backend.hufslion_sso_session.common.oauth2;
 
 import java.util.Collections;
+import java.util.Map;
 
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.oauth2.client.userinfo.DefaultOAuth2UserService;
@@ -88,4 +89,42 @@ public class CustomOAuth2UserService
 
 		return savedMember;
 	}
+    private static OAuthAttributes ofNaver(String userNameAttributeName, Map<String, Object> attributes) {
+        log.info("=== 네이버 사용자 정보 파싱 시작 ===");
+        log.info("네이버 원본 attributes: {}", attributes);
+
+        // 네이버는 response 키 안에 실제 사용자 정보가 있음
+        Map<String, Object> response = (Map<String, Object>) attributes.get("response");
+
+        if (response == null) {
+            log.error("네이버 response가 null입니다!");
+            throw new IllegalArgumentException("네이버 사용자 정보를 가져올 수 없습니다.");
+        }
+
+        String name = (String) response.get("name");
+        String email = (String) response.get("email");
+        String profileImage = (String) response.get("profile_image");
+        String socialId = (String) response.get("id");
+
+        log.info("네이버 파싱 결과 - name: {}, email: {}, socialId: {}", name, email, socialId);
+
+        return OAuthAttributes.builder()
+                .name(name)
+                .email(email)
+                .profileImage(profileImage)
+                .socialProvider("naver")
+                .socialId(socialId)
+                .attributes(attributes)
+                .nameAttributeKey(userNameAttributeName)
+                .build();
+    }
+
+    public Member toEntity() {
+        return Member.builder()
+                .name(name)
+                .email(email)
+                .oauthId(socialProvider + "_" + socialId)
+                .password(null)
+                .build();
+    }
 }
